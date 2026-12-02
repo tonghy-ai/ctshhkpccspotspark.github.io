@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>何中體育園｜六維運動潛能分析系統</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #263238;
+            --paper: #fffdf8;
+            --mint-bg: #eaf6f0;
+            --mint-grid: #cde5d8;
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--ink);
+            background-color: var(--mint-bg);
+            background-image:
+                linear-gradient(to right, var(--mint-grid) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--mint-grid) 1px, transparent 1px);
+            background-size: 24px 24px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 文青手賬卡片 */
+        .journal-card {
+            background-color: var(--paper);
+            border: 2.5px solid var(--ink);
+            border-radius: 20px;
+            box-shadow: 4px 4px 0px var(--ink);
+            position: relative;
+        }
+
+        .journal-card-sm {
+            background-color: var(--paper);
+            border: 2px solid var(--ink);
+            border-radius: 16px;
+            box-shadow: 3px 3px 0px var(--ink);
+        }
+
+        /* 和紙膠帶裝飾 */
+        .washi-tape {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1.5deg);
+            width: 116px;
+            height: 24px;
+            background-color: rgba(255, 214, 165, 0.85);
+            border-left: 2px dashed rgba(38, 50, 56, 0.25);
+            border-right: 2px dashed rgba(38, 50, 56, 0.25);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .washi-tape.mint {
+            background-color: rgba(168, 230, 207, 0.85);
+            transform: translateX(-50%) rotate(1.2deg);
+        }
+
+        .washi-tape.pink {
+            background-color: rgba(255, 198, 209, 0.85);
+            transform: translateX(-50%) rotate(-1deg);
+        }
+
+        /* 觸感立體按鈕 */
+        .btn-tactile {
+            border: 2.5px solid var(--ink);
+            box-shadow: 3px 3px 0px var(--ink);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+        }
+
+        .btn-tactile:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--ink);
+        }
+
+        /* S / A / B / C 評級按鈕 */
+        .grade-btn {
+            border: 2px solid var(--ink);
+            background-color: #ffffff;
+            color: var(--ink);
+            font-weight: 900;
+            border-radius: 12px;
+            transition: all 0.12s ease;
+            box-shadow: 2px 2px 0px rgba(38, 50, 56, 0.16);
+        }
+
+        .grade-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* 色碼：S 金黃琥珀 / A 珊瑚橘 / B 薄荷綠 / C 天空藍 */
+        .grade-btn.active-S {
+            background-color: #ffd166;
+            color: #263238;
+            box-shadow: 2px 2px 0px var(--ink);
+            transform: translateY(-2px);
+        }
+
+        .grade-btn.active-A {
+            background-color: #ff9f68;
+            color: #263238;
+            box-shadow: 2px 2px 0px var(--ink);
+            transform: translateY(-2px);
+        }
+
+        .grade-btn.active-B {
+            background-color: #7ee0b8;
+            color: #263238;
+            box-shadow: 2px 2px 0px var(--ink);
+            transform: translateY(-2px);
+        }
+
+        .grade-btn.active-C {
+            background-color: #90d5ff;
+            color: #263238;
+            box-shadow: 2px 2px 0px var(--ink);
+            transform: translateY(-2px);
+        }
+
+        /* 報告內評級徽章 */
+        .badge-S { background-color: #ffd166; color: #263238; border: 2px solid #263238; }
+        .badge-A { background-color: #ff9f68; color: #263238; border: 2px solid #263238; }
+        .badge-B { background-color: #7ee0b8; color: #263238; border: 2px solid #263238; }
+        .badge-C { background-color: #90d5ff; color: #263238; border: 2px solid #263238; }
+        .badge-NONE { background-color: #eef2f6; color: #94a3b8; border: 2px dashed #cbd5e1; }
+
+        /* 報告底紋（點陣手賬紙） */
+        .report-paper {
+            background-color: #fffdf8;
+            background-image: radial-gradient(#d5ebe0 1.2px, transparent 1.2px);
+            background-size: 18px 18px;
+        }
+
+        /* 熒光筆底線 */
+        .highlighter-yellow {
+            background: linear-gradient(180deg, transparent 55%, #fff099 55%, #fff099 92%, transparent 92%);
+        }
+
+        /* 震動動畫（未滿 3 項提醒） */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: gentleShake 0.42s ease-in-out;
+        }
+
+        /* Toast 提示 */
+        #toast {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-5 px-3 sm:px-6 lg:px-8">
+
+    <!-- Toast 提示框 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4">
+        <div class="bg-[#263238] text-white px-5 py-3 rounded-full text-sm font-bold shadow-lg flex items-center gap-2 whitespace-nowrap">
+            <span id="toast-msg">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- PNG 圖片預覽 Modal（方便 iPhone / iPad / Android 長按儲存） -->
+    <div id="png-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="journal-card bg-[#fffdf8] w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#263238] bg-[#d8f3dc]">
+                <h3 class="text-base sm:text-lg font-black text-[#263238] flex items-center gap-2">
+                    <span>📸</span> 專屬 PNG 報告已生成
+                </h3>
+                <button type="button" onclick="closePngModal()"
+                    class="w-8 h-8 rounded-full bg-white border-2 border-[#263238] font-black text-sm flex items-center justify-center hover:bg-[#ffedd5]">
+                    ✕
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 text-center space-y-3 bg-[#eaf6f0]">
+                <p class="text-xs sm:text-sm font-bold text-[#1b4332] bg-white border-2 border-[#263238] rounded-xl px-3.5 py-2 inline-block">
+                    📱 手機用戶可長按上方圖片「儲存到照片」
+                </p>
+                <div class="rounded-xl overflow-hidden border-2 border-[#263238] shadow-md bg-white">
+                    <img id="png-preview-img" src="" alt="何中體育園運動潛能報告" class="w-full h-auto block">
+                </div>
+            </div>
+            <div class="p-3.5 border-t-2 border-[#263238] bg-[#fffdf8] flex items-center justify-center gap-3">
+                <button type="button" onclick="triggerDirectDownload()"
+                    class="btn-tactile px-5 py-2.5 rounded-xl bg-[#7ee0b8] hover:bg-[#64d6a8] text-[#263238] font-black text-sm flex items-center gap-1.5">
+                    <span>📥</span> 再次下載 PNG
+                </button>
+                <button type="button" onclick="closePngModal()"
+                    class="btn-tactile px-5 py-2.5 rounded-xl bg-white hover:bg-[#f8fafc] text-[#263238] font-black text-sm">
+                    關閉預覽
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto space-y-6">
+
+        <!-- 頂部標題與兩頁式步驟列 -->
+        <header class="text-center space-y-3">
+            <div class="inline-block bg-[#fffdf8] border-2 border-[#263238] rounded-full px-4 py-1 text-xs sm:text-sm font-bold tracking-wider shadow-[2px_2px_0px_#263238]">
+                🎪 資訊日・科學化運動潛能測試
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-[#263238]">
+                何中體育園｜<span class="highlighter-yellow px-1">六維運動潛能分析系統</span>
+            </h1>
+
+            <!-- 兩頁式步驟指示列 -->
+            <div class="flex items-center justify-center gap-2 sm:gap-3 pt-1">
+                <button type="button" id="step-pill-1" onclick="goToPage(1)"
+                    class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-black border-2 border-[#263238] transition-all">
+                    1. 輸入六站成績
+                </button>
+                <span class="font-black text-[#64748b]">→</span>
+                <button type="button" id="step-pill-2" onclick="tryGoToPage2()"
+                    class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-black border-2 border-[#263238] transition-all">
+                    2. 查看潛能報告
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= 第一頁：資料與成績輸入 ================= -->
+        <main id="page-1" class="space-y-6">
+
+            <!-- 基本資料卡 -->
+            <section class="journal-card p-5 sm:p-6">
+                <div class="washi-tape"></div>
+                <h2 class="text-lg sm:text-xl font-black flex items-center gap-2 mb-4">
+                    <span>📝</span> 填寫小運動員資料
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="student-name" class="block text-sm font-bold mb-1.5 text-[#263238]">學生姓名（選填）</label>
+                        <input type="text" id="student-name" maxlength="20" placeholder="留空預設為「小運動員」"
+                            class="w-full px-4 py-2.5 rounded-xl border-2 border-[#263238] bg-white text-base font-bold focus:outline-none focus:ring-2 focus:ring-[#7ee0b8]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1.5 text-[#263238]">就讀年級</label>
+                        <div class="grid grid-cols-3 gap-2" id="grade-level-group">
+                            <button type="button" data-level="小五" onclick="selectLevel('小五')"
+                                class="level-btn btn-tactile py-2.5 rounded-xl text-sm font-bold bg-[#7ee0b8]">小五</button>
+                            <button type="button" data-level="小六" onclick="selectLevel('小六')"
+                                class="level-btn btn-tactile py-2.5 rounded-xl text-sm font-bold bg-white">小六</button>
+                            <button type="button" data-level="其他" onclick="selectLevel('其他')"
+                                class="level-btn btn-tactile py-2.5 rounded-xl text-sm font-bold bg-white">其他</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 完成進度條 + 六大攤位選擇 -->
+            <section class="journal-card p-5 sm:p-6">
+                <div class="washi-tape mint"></div>
+
+                <!-- 即時進度條區塊 -->
+                <div id="progress-wrapper" class="bg-[#f4fbf7] border-2 border-[#263238] rounded-2xl p-4 mb-5 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="text-sm sm:text-base font-black text-[#263238] flex items-center gap-2">
+                            <span>🎯</span> 測試完成進度：
+                            <span id="progress-text" class="text-[#2d6a4f]">已完成 0 / 6 項</span>
+                        </div>
+                        <span id="progress-badge" class="text-xs font-black px-2.5 py-1 rounded-full bg-[#fff3b0] border border-[#263238] text-[#263238]">
+                            最少完成 3 項即可生成報告
+                        </span>
+                    </div>
+                    <div class="w-full h-3.5 bg-white border-2 border-[#263238] rounded-full overflow-hidden">
+                        <div id="progress-bar-fill" class="h-full bg-[#7ee0b8] transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                    <!-- 未滿 3 項時的友善提示 -->
+                    <p id="min-warning" class="hidden mt-2.5 text-xs sm:text-sm font-black text-[#c0392b] bg-[#fdecea] border border-[#e74c3c] rounded-xl px-3 py-2">
+                        ⚠️ 請先完成最少 3 項測試，即可生成專屬潛能報告！
+                    </p>
+                </div>
+
+                <!-- 評級色碼圖例 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+                        <span>🏅</span> 點選已體驗攤位的評級（再點一次可取消）
+                    </h2>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                        <span class="px-2 py-0.5 rounded-md badge-S">S 校隊級</span>
+                        <span class="px-2 py-0.5 rounded-md badge-A">A 優秀</span>
+                        <span class="px-2 py-0.5 rounded-md badge-B">B 穩健</span>
+                        <span class="px-2 py-0.5 rounded-md badge-C">C 潛力</span>
+                    </div>
+                </div>
+
+                <!-- 6 個攤位卡片 -->
+                <div id="stations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- JS 動態生成 -->
+                </div>
+
+                <!-- 第一頁底部操作按鈕 -->
+                <div class="mt-7 pt-5 border-t-2 border-dashed border-[#cbd5e1] flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" onclick="tryGoToPage2()"
+                        class="btn-tactile w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#ffd166] hover:bg-[#ffc63e] text-[#263238] font-black text-lg flex items-center justify-center gap-2">
+                        <span>✨</span> 生成潛能報告
+                    </button>
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <button type="button" onclick="fillRandomDemo()"
+                            class="btn-tactile flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-[#fff3b0] hover:bg-[#ffe87c] text-[#263238] font-black text-sm flex items-center justify-center gap-1.5">
+                            <span>🎲</span> 隨機示範
+                        </button>
+                        <button type="button" onclick="clearForm()"
+                            class="btn-tactile flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-white hover:bg-[#f8fafc] text-[#263238] font-black text-sm flex items-center justify-center gap-1.5">
+                            <span>🗑️</span> 清除重填
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================= 第二頁：專屬運動潛能報告 ================= -->
+        <section id="page-2" class="hidden space-y-6">
+            <div id="report-card" class="journal-card report-paper p-5 sm:p-8 max-w-3xl mx-auto">
+                <div class="washi-tape pink"></div>
+
+                <!-- 報告標頭 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-dashed border-[#263238] pb-4 mb-6">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 bg-[#d8f3dc] border border-[#263238] rounded-full px-3 py-0.5 text-xs font-bold mb-1.5">
+                            <span>🌿</span> 何中體育園・SPORTS PASSPORT
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-black text-[#263238]">六維運動潛能分析報告</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="bg-white border-2 border-[#263238] rounded-xl px-3.5 py-2 shadow-[2px_2px_0px_#263238]">
+                            <div class="text-[11px] font-bold text-[#64748b]">小運動員</div>
+                            <div class="text-base font-black text-[#263238] flex items-center gap-1.5">
+                                <span id="rep-name">小運動員</span>
+                                <span id="rep-level" class="text-xs font-bold bg-[#fff3b0] border border-[#263238] px-1.5 py-0.5 rounded-md">小五</span>
+                            </div>
+                        </div>
+                        <div id="rep-completion-pill" class="bg-[#d8f3dc] border-2 border-[#263238] rounded-xl px-3.5 py-2 shadow-[2px_2px_0px_#263238] text-center">
+                            <div class="text-[11px] font-bold text-[#1b4332]">挑戰進度</div>
+                            <div id="rep-completion-text" class="text-xs sm:text-sm font-black text-[#263238]">已完成 6 / 6 項挑戰</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 核心區：六角形雷達圖 + 潛能類型診斷 -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center mb-6">
+                    <!-- 左側：六角形 SVG 雷達圖 -->
+                    <div class="md:col-span-6 flex flex-col items-center">
+                        <div class="text-sm font-black tracking-wider text-[#263238] mb-1 flex items-center gap-1.5">
+                            <span>⬡</span> HEXA-STATS｜核心機能雷達
+                        </div>
+                        <div id="radar-container" class="w-full max-w-[340px] aspect-square flex items-center justify-center">
+                            <!-- SVG 雷達圖由 JS 生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 右側：主要潛能類型 Hero Box -->
+                    <div class="md:col-span-6">
+                        <div id="hero-box" class="bg-[#fff8e7] border-2 border-[#263238] rounded-2xl p-4 sm:p-5 shadow-[3px_3px_0px_#263238]">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span id="hero-badge" class="text-xs font-black bg-[#263238] text-white px-2.5 py-0.5 rounded-full">專屬潛能診斷</span>
+                                <span id="hero-tagline" class="text-xs font-black text-[#2d6a4f]"></span>
+                            </div>
+                            <div id="hero-title" class="text-xl sm:text-2xl font-black text-[#263238] mb-2 leading-snug">
+                                <!-- 動態填入 -->
+                            </div>
+                            <p id="hero-desc" class="text-sm font-medium text-[#334155] leading-relaxed mb-3.5">
+                                <!-- 動態填入 -->
+                            </p>
+                            <div class="bg-white/95 border border-[#263238] rounded-xl p-3">
+                                <div class="text-xs font-black text-[#2d6a4f] mb-1">🏅 推薦體驗及校隊方向：</div>
+                                <div id="hero-sports" class="text-sm font-bold text-[#263238]">
+                                    <!-- 動態填入 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 六大攤位成績徽章列 -->
+                <div class="mb-6">
+                    <h3 class="text-sm sm:text-base font-black text-[#263238] mb-2.5 flex items-center gap-1.5">
+                        <span>🏅</span> 六大攤位成績一覽
+                    </h3>
+                    <div id="badge-strip" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                        <!-- JS 動態生成 6 個成績徽章 -->
+                    </div>
+                </div>
+
+                <!-- 運動潛能通行證 Checklist -->
+                <div class="mb-5">
+                    <h3 class="text-sm sm:text-base font-black text-[#263238] mb-2.5 flex items-center gap-1.5">
+                        <span>📋</span> 運動潛能類型通行證
+                    </h3>
+                    <div id="passport-checklist" class="space-y-2">
+                        <!-- JS 動態生成（若觸發運動探索家則置頂顯示） -->
+                    </div>
+                </div>
+
+                <!-- 部分完成時的溫馨解鎖提示（未滿 6 項且非全 C 顯示） -->
+                <div id="partial-hint-card" class="hidden mb-5 bg-[#f0f9ff] border-2 border-dashed border-[#0284c7] rounded-xl p-3.5 text-xs sm:text-sm font-bold text-[#0369a1]">
+                    <!-- JS 動態填入 -->
+                </div>
+
+                <!-- 報告頁尾 -->
+                <div class="pt-3 border-t-2 border-dashed border-[#cbd5e1] flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] font-bold text-[#64748b]">
+                    <span>何中體育園 · 資訊日 ·運動科學化體驗</span>
+                    <span>本報告僅供興趣發掘與運動潛能參考，鼓勵多方嘗試！</span>
+                </div>
+            </div>
+
+            <!-- 第二頁底部操作按鈕（無列印 / 無 PDF） -->
+            <div class="flex flex-wrap items-center justify-center gap-3 pb-6">
+                <button type="button" id="btn-download-png" onclick="exportNativePNG()"
+                    class="btn-tactile px-7 py-3.5 rounded-2xl bg-[#ff9f68] hover:bg-[#ff8c4b] text-[#263238] font-black text-base flex items-center gap-2">
+                    <span>📥</span> <span id="btn-png-text">下載 PNG 報告圖片</span>
+                </button>
+                <button type="button" onclick="goToPage(1)"
+                    class="btn-tactile px-5 py-3.5 rounded-2xl bg-white hover:bg-[#f8fafc] text-[#263238] font-black text-base flex items-center gap-1.5">
+                    <span>←</span> 返回修改成績
+                </button>
+                <button type="button" onclick="nextStudent()"
+                    class="btn-tactile px-5 py-3.5 rounded-2xl bg-[#d8f3dc] hover:bg-[#c2ebd0] text-[#263238] font-black text-base flex items-center gap-1.5">
+                    <span>🔄</span> 測試下一位
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // ================= 核心資料定義 =================
+        const STATIONS = [
+            {
+                id: 'coord',
+                num: '01',
+                name: '匹克球機關槍',
+                ability: '協調',
+                equipment: '發球機連射 10 球',
+                guide: 'S(8–10球) / A(5–7球) / B(3–4球) / C(1–2球)',
+                accent: '#fde2e4'
+            },
+            {
+                id: 'speed',
+                num: '02',
+                name: '電競單車爆發',
+                ability: '速度',
+                equipment: 'Life Fitness 15秒衝刺',
+                guide: 'S(≥300W) / A(220–299W) / B(150–219W) / C(≤149W)',
+                accent: '#fff1d0'
+            },
+            {
+                id: 'stamina',
+                num: '03',
+                name: '高抬腿心率解碼',
+                ability: '心肺',
+                equipment: 'Polar Verity Sense 30秒',
+                guide: 'S(≥165 BPM) / A(148–164) / B(130–147) / C(<130)',
+                accent: '#d8f3dc'
+            },
+            {
+                id: 'reaction',
+                num: '04',
+                name: '光速神經反應燈',
+                ability: '反應',
+                equipment: 'BlazePod Random All 30秒',
+                guide: 'S(≥42次) / A(34–41次) / B(26–33次) / C(≤25次)',
+                accent: '#e0f2fe'
+            },
+            {
+                id: 'balance',
+                num: '05',
+                name: 'AI 籃球運球',
+                ability: '平衡',
+                equipment: 'Active Arcade DribbleTag',
+                guide: 'S(≥2000分 / 30秒≥18個) / A(1300–1999) / B(700–1299) / C(<700)',
+                accent: '#ede9fe'
+            },
+            {
+                id: 'power',
+                num: '06',
+                name: '手球重炮測速',
+                ability: '爆發',
+                equipment: 'Athla Velocity Baseball模式',
+                guide: 'S(≥55 km/h) / A(45–54) / B(35–44) / C(<35)',
+                accent: '#ffedd5'
+            }
+        ];
+
+        // 雷達圖順時針 6 軸（由 12 點鐘方向開始）
+        const RADAR_AXES = [
+            { id: 'power', label: '爆發', sub: '手球' },
+            { id: 'speed', label: '速度', sub: '單車' },
+            { id: 'reaction', label: '反應', sub: '反應燈' },
+            { id: 'coord', label: '協調', sub: '匹克球' },
+            { id: 'balance', label: '平衡', sub: 'AI籃球' },
+            { id: 'stamina', label: '心肺', sub: '高抬腿' }
+        ];
+
+        // 五大標準通行證潛能類型
+        const PASSPORT_ARCHETYPES = [
+            {
+                id: 'burst',
+                emoji: '⚡',
+                name: '疾風爆發型',
+                dims: '爆發＋速度',
+                pair: ['power', 'speed'],
+                desc: '瞬間起動快、衝刺力強。',
+                sports: '田徑短跑、單車衝刺、手球',
+                heroDesc: '你擁有驚人的瞬間起動與下肢／上肢爆發力！無論是短距離衝刺還是強力射門，都能在關鍵一刻爆發出壓倒性的速度與力量。'
+            },
+            {
+                id: 'endurance',
+                emoji: '🔋',
+                name: '永動耐力型',
+                dims: '心肺＋平衡',
+                pair: ['stamina', 'balance'],
+                desc: '心肺功能好、節奏穩陣，愈跑愈有。',
+                sports: '長跑、公路單車、游泳',
+                heroDesc: '你就像一部高效能的「永動引擎」！心肺續航力出色而且動作重心非常穩陣，比賽愈到後段愈能展現你的耐力優勢。'
+            },
+            {
+                id: 'agile',
+                emoji: '🥷',
+                name: '靈動反應型',
+                dims: '反應＋協調',
+                pair: ['reaction', 'coord'],
+                desc: '眼明手快、身體靈活，轉數極快。',
+                sports: '匹克球、羽毛球、乒乓球、排球',
+                heroDesc: '你眼明手快、神經轉數極快！面對千變萬化的球路與突發狀況，總能第一時間作出精準判斷並靈活應對。'
+            },
+            {
+                id: 'control',
+                emoji: '🎯',
+                name: '精準控場型',
+                dims: '協調＋平衡',
+                pair: ['coord', 'balance'],
+                desc: '核心肌群穩健，動作準繩有節奏。',
+                sports: '籃球、手球、匹克球',
+                heroDesc: '你的核心肌群穩健、身體控制力極佳！在場上能從容掌控節奏，動作既準繩又流暢，是隊中可靠的控場大腦。'
+            },
+            {
+                id: 'allrounder',
+                emoji: '🌟',
+                name: '隱藏版 — 六邊形全能型',
+                dims: '六角平均',
+                pair: [],
+                desc: '証明你樣樣運動都適合你試！',
+                sports: '全能發展（籃球、排球、手球、田徑、匹克球、羽毛球等皆宜）',
+                heroDesc: '恭喜解鎖稀有的「六邊形全能戰士」！你完成了全部 6 項測試，而且六大體能維度發展極為均衡、沒有明顯短板，無論加入哪一支校隊都能迅速上手！'
+            }
+        ];
+
+        // 方案 A：專屬「運動探索家」設定（當所有已測項目均為 C 級時觸發）
+        const EXPLORER_ARCHETYPE = {
+            id: 'explorer',
+            emoji: '🌱',
+            name: '運動探索家（潛力無限型）',
+            tagline: '均衡起步、可塑性極高的運動璞玉！',
+            sports: '匹克球、羽毛球、游泳、單車',
+            desc: '均衡起步、未有偏科，極具可塑性的運動璞玉！'
+        };
+
+        // 評級分數、雷達半徑比例（防全 C 縮成一點）與色碼
+        const GRADE_SCORE = { S: 4, A: 3, B: 2, C: 1 };
+        const GRADE_RADIUS = { S: 1.0, A: 0.8, B: 0.6, C: 0.4, NONE: 0.15 };
+        const GRADE_COLOR = {
+            S: '#ffd166',
+            A: '#ff9f68',
+            B: '#7ee0b8',
+            C: '#90d5ff',
+            NONE: '#e2e8f0'
+        };
+
+        // ================= 狀態管理 =================
+        let currentPage = 1;
+        let selectedLevel = '小五';
+        let selectedGrades = {
+            coord: null,
+            speed: null,
+            stamina: null,
+            reaction: null,
+            balance: null,
+            power: null
+        };
+        let lastGeneratedDataUrl = '';
+        let lastGeneratedFilename = '';
+
+        // ================= 頁面切換與進度管理 =================
+        function getCompletedCount() {
+            return Object.values(selectedGrades).filter(g => g !== null).length;
+        }
+
+        function updateStepIndicator() {
+            const p1 = document.getElementById('step-pill-1');
+            const p2 = document.getElementById('step-pill-2');
+            if (currentPage === 1) {
+                p1.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-black border-2 border-[#263238] bg-[#ffd166] text-[#263238] shadow-[2px_2px_0px_#263238]';
+                p2.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-black border-2 border-[#263238] bg-white text-[#64748b] hover:bg-[#f8fafc]';
+            } else {
+                p1.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-black border-2 border-[#263238] bg-[#d8f3dc] text-[#263238] hover:bg-[#c2ebd0]';
+                p2.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-black border-2 border-[#263238] bg-[#ffd166] text-[#263238] shadow-[2px_2px_0px_#263238]';
+            }
+        }
+
+        function updateProgressUI() {
+            const count = getCompletedCount();
+            const pct = Math.round((count / 6) * 100);
+            document.getElementById('progress-text').textContent = `已完成 ${count} / 6 項`;
+            const fill = document.getElementById('progress-bar-fill');
+            fill.style.width = `${pct}%`;
+
+            const badge = document.getElementById('progress-badge');
+            const warn = document.getElementById('min-warning');
+
+            if (count >= 3) {
+                fill.className = 'h-full bg-[#7ee0b8] transition-all duration-300';
+                badge.textContent = count === 6 ? '🏆 已完成全部 6 項！' : '✅ 已達標！可立即生成報告';
+                badge.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-[#d8f3dc] border border-[#263238] text-[#1b4332]';
+                warn.classList.add('hidden');
+            } else {
+                fill.className = 'h-full bg-[#ffd166] transition-all duration-300';
+                badge.textContent = `尚差 ${3 - count} 項即可生成報告`;
+                badge.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-[#fff3b0] border border-[#263238] text-[#263238]';
+            }
+        }
+
+        function goToPage(pageNum) {
+            currentPage = pageNum;
+            document.getElementById('page-1').classList.toggle('hidden', pageNum !== 1);
+            document.getElementById('page-2').classList.toggle('hidden', pageNum !== 2);
+            updateStepIndicator();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function tryGoToPage2() {
+            const count = getCompletedCount();
+            if (count < 3) {
+                const wrapper = document.getElementById('progress-wrapper');
+                const warn = document.getElementById('min-warning');
+                warn.classList.remove('hidden');
+                wrapper.classList.remove('animate-shake');
+                void wrapper.offsetWidth; // 重新觸發動畫
+                wrapper.classList.add('animate-shake');
+                wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast('請先完成最少 3 項測試，即可生成專屬潛能報告！');
+                return;
+            }
+            renderReportPage();
+            goToPage(2);
+        }
+
+        // ================= 第一頁介面初始化與互動 =================
+        function initStationsUI() {
+            const container = document.getElementById('stations-grid');
+            container.innerHTML = '';
+
+            STATIONS.forEach(st => {
+                const card = document.createElement('div');
+                card.className = 'journal-card-sm p-4 flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="inline-flex items-center gap-1 text-xs font-black px-2.5 py-0.5 rounded-full border border-[#263238]" style="background-color: ${st.accent}">
+                                ${st.num}｜${st.name}
+                            </span>
+                            <span class="text-xs font-black text-[#2d6a4f] bg-[#eaf6f0] px-2 py-0.5 rounded-md border border-[#cde5d8]">
+                                ${st.ability}
+                            </span>
+                        </div>
+                        <p class="text-xs font-bold text-[#475569] mt-1">${st.equipment}</p>
+                        <p class="text-[11px] font-medium text-[#64748b] bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-2.5 py-1 mt-1.5 mb-3">
+                            📏 ${st.guide}
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2" id="btn-group-${st.id}">
+                        ${['S', 'A', 'B', 'C'].map(g => `
+                            <button type="button"
+                                onclick="toggleGrade('${st.id}', '${g}')"
+                                data-grade="${g}"
+                                class="grade-btn py-2.5 text-base">
+                                ${g}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            syncGradeButtonsUI();
+            updateProgressUI();
+        }
+
+        function syncGradeButtonsUI() {
+            STATIONS.forEach(st => {
+                const group = document.getElementById(`btn-group-${st.id}`);
+                if (!group) return;
+                const current = selectedGrades[st.id];
+                group.querySelectorAll('button').forEach(btn => {
+                    btn.classList.remove('active-S', 'active-A', 'active-B', 'active-C');
+                    if (current && btn.dataset.grade === current) {
+                        btn.classList.add('active-' + current);
+                    }
+                });
+            });
+        }
+
+        function selectLevel(level) {
+            selectedLevel = level;
+            document.querySelectorAll('.level-btn').forEach(btn => {
+                if (btn.dataset.level === level) {
+                    btn.classList.remove('bg-white');
+                    btn.classList.add('bg-[#7ee0b8]');
+                } else {
+                    btn.classList.remove('bg-[#7ee0b8]');
+                    btn.classList.add('bg-white');
+                }
+            });
+        }
+
+        // 點擊已選取的評級可取消選取（Toggle Off）
+        function toggleGrade(stationId, grade) {
+            if (selectedGrades[stationId] === grade) {
+                selectedGrades[stationId] = null;
+            } else {
+                selectedGrades[stationId] = grade;
+            }
+            syncGradeButtonsUI();
+            updateProgressUI();
+        }
+
+        // 隨機示範（隨機填寫 4–6 項）
+        function fillRandomDemo() {
+            const demoNames = ['陳樂軒', '林晞桐', '張梓朗', '黃心悠', '李俊熙', '何梓晴'];
+            document.getElementById('student-name').value = demoNames[Math.floor(Math.random() * demoNames.length)];
+            selectLevel(Math.random() > 0.5 ? '小六' : '小五');
+
+            // 隨機決定完成 4、5 或 6 項
+            const numToFill = 4 + Math.floor(Math.random() * 3);
+            const shuffledIds = [...STATIONS.map(s => s.id)].sort(() => Math.random() - 0.5);
+            const activeSet = new Set(shuffledIds.slice(0, numToFill));
+
+            const grades = ['S', 'A', 'B', 'C'];
+            const weights = [0.25, 0.35, 0.25, 0.15];
+
+            STATIONS.forEach(st => {
+                if (!activeSet.has(st.id)) {
+                    selectedGrades[st.id] = null;
+                } else {
+                    const r = Math.random();
+                    let acc = 0;
+                    let picked = 'A';
+                    for (let i = 0; i < grades.length; i++) {
+                        acc += weights[i];
+                        if (r <= acc) { picked = grades[i]; break; }
+                    }
+                    selectedGrades[st.id] = picked;
+                }
+            });
+
+            syncGradeButtonsUI();
+            updateProgressUI();
+            showToast(`🎲 已隨機填入 ${numToFill} 項示範成績！`);
+        }
+
+        function clearForm() {
+            document.getElementById('student-name').value = '';
+            selectLevel('小五');
+            STATIONS.forEach(st => { selectedGrades[st.id] = null; });
+            syncGradeButtonsUI();
+            updateProgressUI();
+            showToast('🗑️ 已清除所有輸入');
+        }
+
+        function nextStudent() {
+            clearForm();
+            goToPage(1);
+            showToast('🔄 已準備好測試下一位小運動員！');
+        }
+
+        // ================= 潛能診斷演算法（含方案 A：運動探索家） =================
+        function analyzePotential(grades) {
+            const testedEntries = STATIONS
+                .filter(st => grades[st.id] !== null)
+                .map(st => ({ id: st.id, ability: st.ability, grade: grades[st.id], score: GRADE_SCORE[grades[st.id]] }));
+
+            const count = testedEntries.length;
+            const remaining = 6 - count;
+            const allC = count >= 3 && testedEntries.every(e => e.grade === 'C');
+
+            // 1. 方案 A 特殊規則：所有已測項目均為 C 級 → 觸發「🌱 運動探索家（潛力無限型）」
+            if (allC) {
+                let comment = '恭喜你勇敢完成各項體能挑戰！小五至小六正值體能發育黃金期，你的各項能力目前處於均衡起步階段、未有偏科，是一塊可塑性極高的「運動璞玉」！建議由趣味性高、容易上手的匹克球、羽毛球、游泳或單車開始培養興趣，必定能發掘出無限潛能！';
+                if (remaining > 0) {
+                    comment += ` 尚餘 ${remaining} 個攤位未體驗，不妨去試埋其他項目，隨時會發掘到意想不到的隱藏強項！`;
+                }
+                return {
+                    isExplorer: true,
+                    matchedIds: ['explorer'],
+                    count,
+                    remaining,
+                    heroTitle: `${EXPLORER_ARCHETYPE.emoji} ${EXPLORER_ARCHETYPE.name}`,
+                    heroTagline: EXPLORER_ARCHETYPE.tagline,
+                    heroDesc: comment,
+                    heroSports: EXPLORER_ARCHETYPE.sports,
+                    showPartialHint: false
+                };
+            }
+
+            // 2. 檢查是否解鎖「🌟 隱藏版 — 六邊形全能型」（必須完成全部 6 項 + 成績均衡 + 非全 C）
+            const scores = testedEntries.map(e => e.score);
+            const maxS = Math.max(...scores);
+            const minS = Math.min(...scores);
+            const avgS = scores.reduce((a, b) => a + b, 0) / count;
+
+            if (count === 6 && (maxS - minS) <= 1 && avgS >= 2.0) {
+                const ar = PASSPORT_ARCHETYPES.find(a => a.id === 'allrounder');
+                return {
+                    isExplorer: false,
+                    matchedIds: ['allrounder'],
+                    count,
+                    remaining: 0,
+                    heroTitle: `${ar.emoji} ${ar.name}`,
+                    heroTagline: '六維均衡・全能發展',
+                    heroDesc: ar.heroDesc,
+                    heroSports: ar.sports,
+                    showPartialHint: false
+                };
+            }
+
+            // 3. 依據「已測試項目」動態計算四大核心潛能類型得分
+            const coreTypes = PASSPORT_ARCHETYPES.filter(a => a.id !== 'allrounder');
+            const scoredTypes = coreTypes.map(t => {
+                const [k1, k2] = t.pair;
+                const g1 = grades[k1];
+                const g2 = grades[k2];
+                const s1 = g1 ? GRADE_SCORE[g1] : null;
+                const s2 = g2 ? GRADE_SCORE[g2] : null;
+
+                let avg = 0;
+                let bothTested = false;
+                if (s1 !== null && s2 !== null) {
+                    avg = (s1 + s2) / 2;
+                    bothTested = true;
+                } else if (s1 !== null) {
+                    avg = s1;
+                } else if (s2 !== null) {
+                    avg = s2;
+                } else {
+                    avg = -1; // 該組合兩項皆未測
+                }
+                // 優先採納兩項皆有測試的高分組合（+0.15 細微加權）
+                const rankScore = avg < 0 ? -1 : avg + (bothTested ? 0.15 : 0);
+                return { archetype: t, rankScore, avg };
+            }).filter(x => x.rankScore >= 0);
+
+            const maxRank = Math.max(...scoredTypes.map(x => x.rankScore));
+            const topMatched = scoredTypes
+                .filter(x => Math.abs(x.rankScore - maxRank) < 0.001)
+                .map(x => x.archetype);
+
+            const matchedIds = topMatched.map(a => a.id);
+
+            // 找出最強已測能力作個人化評語
+            const topAbilities = testedEntries
+                .filter(e => e.score === maxS)
+                .map(e => `${e.ability}（${e.grade}級）`)
+                .slice(0, 3)
+                .join('、');
+
+            let heroTitle, heroTagline, heroDesc, heroSports;
+            if (topMatched.length === 1) {
+                const m = topMatched[0];
+                heroTitle = `${m.emoji} ${m.name}`;
+                heroTagline = m.dims;
+                heroDesc = `你在「${topAbilities}」表現特別亮眼！${m.heroDesc}`;
+                heroSports = m.sports;
+            } else {
+                heroTitle = topMatched.map(m => `${m.emoji} ${m.name}`).join(' × ');
+                heroTagline = '雙重天賦・多元潛能';
+                heroDesc = `你在「${topAbilities}」均展現出眾天賦！同時具備多項運動優勢，代表你的身體素質全面而具彈性，非常適合跨項目嘗試與重點培訓。`;
+                heroSports = [...new Set(topMatched.flatMap(m => m.sports.split('、')))].join('、');
+            }
+
+            return {
+                isExplorer: false,
+                matchedIds,
+                count,
+                remaining,
+                heroTitle,
+                heroTagline,
+                heroDesc,
+                heroSports,
+                showPartialHint: remaining > 0
+            };
+        }
+
+        // ================= 第二頁：SVG 六角形雷達圖 =================
+        function renderRadarSVG(grades) {
+            const size = 340;
+            const cx = size / 2;
+            const cy = size / 2;
+            const maxR = 100;
+
+            const getPoint = (index, ratio) => {
+                const angle = (Math.PI / 3) * index - Math.PI / 2;
+                return {
+                    x: cx + maxR * ratio * Math.cos(angle),
+                    y: cy + maxR * ratio * Math.sin(angle)
+                };
+            };
+
+            let svg = [];
+            svg.push(`
+                <defs>
+                    <linearGradient id="radarFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#7ee0b8" stop-opacity="0.65" />
+                        <stop offset="55%" stop-color="#90d5ff" stop-opacity="0.55" />
+                        <stop offset="100%" stop-color="#ffd166" stop-opacity="0.6" />
+                    </linearGradient>
+                </defs>
+            `);
+
+            // 同心六角形導線（40% C, 60% B, 80% A, 100% S）
+            const rings = [
+                { r: 1.0, label: 'S' },
+                { r: 0.8, label: 'A' },
+                { r: 0.6, label: 'B' },
+                { r: 0.4, label: 'C' }
+            ];
+
+            rings.forEach(ring => {
+                const pts = RADAR_AXES.map((_, i) => {
+                    const p = getPoint(i, ring.r);
+                    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+                }).join(' ');
+                const isOuter = ring.r === 1.0;
+                svg.push(`<polygon points="${pts}" fill="${isOuter ? '#ffffff' : 'none'}" stroke="${isOuter ? '#263238' : '#cbd5e1'}" stroke-width="${isOuter ? '2' : '1.2'}" ${isOuter ? '' : 'stroke-dasharray="4,3"'} />`);
+            });
+
+            // 6 條軸線
+            RADAR_AXES.forEach((_, i) => {
+                const p = getPoint(i, 1);
+                svg.push(`<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="#cbd5e1" stroke-width="1.2" />`);
+            });
+
+            // 刻度標記 C / B / A / S
+            rings.forEach(ring => {
+                const yPos = cy - maxR * ring.r + 3.5;
+                svg.push(`<text x="${cx + 7}" y="${yPos.toFixed(1)}" font-size="9" font-weight="700" fill="#94a3b8">${ring.label}</text>`);
+            });
+
+            // 學生數據多邊形
+            const dataPoints = RADAR_AXES.map((ax, i) => {
+                const g = grades[ax.id];
+                const ratio = g ? GRADE_RADIUS[g] : GRADE_RADIUS.NONE;
+                return { ...getPoint(i, ratio), grade: g };
+            });
+            const dataPtsStr = dataPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+            svg.push(`
+                <polygon points="${dataPtsStr}"
+                    fill="url(#radarFill)"
+                    stroke="#263238"
+                    stroke-width="2.6"
+                    stroke-linejoin="round" />
+            `);
+
+            // 頂點標記：已測為彩色圓形徽章，未測為灰色空心圓
+            dataPoints.forEach(p => {
+                if (p.grade) {
+                    const bg = GRADE_COLOR[p.grade];
+                    svg.push(`
+                        <g>
+                            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11.5" fill="${bg}" stroke="#263238" stroke-width="2" />
+                            <text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="900" fill="#263238">${p.grade}</text>
+                        </g>
+                    `);
+                } else {
+                    svg.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="#ffffff" stroke="#94a3b8" stroke-width="2.2" />`);
+                }
+            });
+
+            // 外圍 6 個軸線標籤（未測顯示柔和灰色「未測」）
+            RADAR_AXES.forEach((ax, i) => {
+                const g = grades[ax.id];
+                const angle = (Math.PI / 3) * i - Math.PI / 2;
+                const labelR = maxR + 37;
+                let lx = cx + labelR * Math.cos(angle);
+                let ly = cy + labelR * Math.sin(angle);
+                if (i === 0) ly -= 4;
+                if (i === 3) ly += 6;
+
+                const titleFill = g ? '#263238' : '#94a3b8';
+                const subText = g ? `(${ax.sub})` : '未測';
+                const subFill = g ? '#64748b' : '#94a3b8';
+
+                svg.push(`
+                    <g>
+                        <text x="${lx.toFixed(1)}" y="${(ly - 6).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="13.5" font-weight="900" fill="${titleFill}">${ax.label}</text>
+                        <text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="${subFill}">${subText}</text>
+                    </g>
+                `);
+            });
+
+            document.getElementById('radar-container').innerHTML = `
+                <svg viewBox="0 0 ${size} ${size}" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                    ${svg.join('')}
+                </svg>
+            `;
+        }
+
+        // ================= 渲染第二頁完整報告 =================
+        function renderReportPage() {
+            const nameRaw = document.getElementById('student-name').value.trim();
+            const studentName = nameRaw || '小運動員';
+            const analysis = analyzePotential(selectedGrades);
+
+            document.getElementById('rep-name').textContent = studentName;
+            document.getElementById('rep-level').textContent = selectedLevel;
+            document.getElementById('rep-completion-text').textContent =
+                analysis.count === 6 ? '🏆 完成全部 6 項挑戰' : `已完成 ${analysis.count} / 6 項挑戰`;
+
+            // 1. 雷達圖
+            renderRadarSVG(selectedGrades);
+
+            // 2. Hero 診斷盒
+            const heroBox = document.getElementById('hero-box');
+            const heroBadge = document.getElementById('hero-badge');
+            if (analysis.isExplorer) {
+                heroBox.className = 'bg-[#f0fdf4] border-2 border-[#263238] rounded-2xl p-4 sm:p-5 shadow-[3px_3px_0px_#263238]';
+                heroBadge.textContent = '🌱 特別潛能稱號';
+                heroBadge.className = 'text-xs font-black bg-[#2d6a4f] text-white px-2.5 py-0.5 rounded-full';
+            } else {
+                heroBox.className = 'bg-[#fff8e7] border-2 border-[#263238] rounded-2xl p-4 sm:p-5 shadow-[3px_3px_0px_#263238]';
+                heroBadge.textContent = '專屬潛能診斷結果';
+                heroBadge.className = 'text-xs font-black bg-[#263238] text-white px-2.5 py-0.5 rounded-full';
+            }
+
+            document.getElementById('hero-tagline').textContent = analysis.heroTagline;
+            document.getElementById('hero-title').textContent = analysis.heroTitle;
+            document.getElementById('hero-desc').textContent = analysis.heroDesc;
+            document.getElementById('hero-sports').textContent = analysis.heroSports;
+
+            // 3. 六大攤位成績徽章列
+            const badgeStrip = document.getElementById('badge-strip');
+            badgeStrip.innerHTML = STATIONS.map(st => {
+                const g = selectedGrades[st.id];
+                const badgeClass = g ? `badge-${g}` : 'badge-NONE';
+                const displayGrade = g ? g : '—';
+                return `
+                    <div class="bg-white border-2 border-[#263238] rounded-xl p-2.5 flex flex-col items-center text-center shadow-[2px_2px_0px_rgba(38,50,56,0.12)]">
+                        <span class="text-[11px] font-black text-[#475569] mb-1.5">${st.ability}</span>
+                        <div class="w-9 h-9 rounded-full ${badgeClass} flex items-center justify-center font-black text-base mb-1">
+                            ${displayGrade}
+                        </div>
+                        <span class="text-[10px] font-bold text-[#64748b] truncate w-full">${st.name.replace('機關槍','').replace('爆發','').replace('解碼','').replace('反應燈','燈').replace('重炮測速','手球')}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 4. 運動潛能通行證 Checklist
+            const checklistEl = document.getElementById('passport-checklist');
+            let checklistHTML = '';
+
+            // 若觸發方案 A「運動探索家」，置頂顯示專屬亮眼卡片
+            if (analysis.isExplorer) {
+                checklistHTML += `
+                    <div class="rounded-xl px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-sm bg-[#d8f3dc] border-2 border-[#263238] shadow-[2px_2px_0px_#263238]">
+                        <span class="font-mono font-black shrink-0 mt-0.5 text-[#1b4332]">[✓]</span>
+                        <div class="leading-snug">
+                            <span class="font-black text-[#1b4332]">${EXPLORER_ARCHETYPE.emoji} ${EXPLORER_ARCHETYPE.name}：</span>
+                            <span class="font-bold text-[#263238]">${EXPLORER_ARCHETYPE.desc}</span>
+                            <span class="font-bold text-[#2d6a4f]">（推薦：${EXPLORER_ARCHETYPE.sports}）</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            checklistHTML += PASSPORT_ARCHETYPES.map(a => {
+                const isChecked = !analysis.isExplorer && analysis.matchedIds.includes(a.id);
+                const rowClass = isChecked
+                    ? 'bg-[#fff3b0] border-2 border-[#263238] shadow-[2px_2px_0px_#263238]'
+                    : 'bg-white/80 border border-[#cbd5e1] opacity-80';
+                const boxText = isChecked ? '[✓]' : '[ ]';
+
+                return `
+                    <div class="rounded-xl px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-sm ${rowClass}">
+                        <span class="font-mono font-black shrink-0 mt-0.5 ${isChecked ? 'text-[#2d6a4f]' : 'text-[#94a3b8]'}">${boxText}</span>
+                        <div class="leading-snug">
+                            <span class="font-black text-[#263238]">${a.emoji} ${a.name}（${a.dims}）：</span>
+                            <span class="font-medium text-[#334155]">${a.desc}</span>
+                            ${a.id !== 'allrounder' ? `<span class="font-bold text-[#2d6a4f]">（對應：${a.sports}）</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            checklistEl.innerHTML = checklistHTML;
+
+            // 5. 部分完成溫馨提示卡
+            const partialCard = document.getElementById('partial-hint-card');
+            if (analysis.showPartialHint) {
+                partialCard.textContent = `💡 尚餘 ${analysis.remaining} 個攤位未體驗！完成全部 6 項測試即可有機會解鎖「🌟 隱藏版」！`;
+                partialCard.classList.remove('hidden');
+            } else {
+                partialCard.classList.add('hidden');
+            }
+        }
+
+        // ================= 純原生 HTML5 Canvas 2D 光學置中 PNG 導出引擎 =================
+        const FONT_FAMILY = "'Zen Maru Gothic', 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif";
+
+        /**
+         * 光學垂直置中繪字函式：利用 actualBoundingBoxAscent 與 actualBoundingBoxDescent
+         * 確保跨裝置（iOS / Android / 桌面）圓形徽章、膠囊標籤、勾選框 100% 精準置中
+         */
+        function drawCenteredText(ctx, text, x, y) {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            const metrics = ctx.measureText(text);
+            const ascent = metrics.actualBoundingBoxAscent || 0;
+            const descent = metrics.actualBoundingBoxDescent || 0;
+            const opticalY = (ascent > 0 || descent > 0) ? y + (ascent - descent) / 2 : y;
+            ctx.fillText(text, x, opticalY);
+        }
+
+        function drawRoundRectPath(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        function drawCard(ctx, x, y, w, h, r, fill, stroke = '#263238', lineWidth = 3, shadowOffset = 0) {
+            if (shadowOffset > 0) {
+                ctx.save();
+                drawRoundRectPath(ctx, x + shadowOffset, y + shadowOffset, w, h, r);
+                ctx.fillStyle = '#263238';
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.save();
+            drawRoundRectPath(ctx, x, y, w, h, r);
+            if (fill) {
+                ctx.fillStyle = fill;
+                ctx.fill();
+            }
+            if (stroke && lineWidth > 0) {
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = lineWidth;
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function wrapChineseText(ctx, text, maxWidth) {
+            const lines = [];
+            let currentLine = '';
+            for (const char of text) {
+                const testLine = currentLine + char;
+                if (ctx.measureText(testLine).width > maxWidth && currentLine.length > 0) {
+                    lines.push(currentLine);
+                    currentLine = char;
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            if (currentLine) lines.push(currentLine);
+            return lines;
+        }
+
+        function drawCanvasRadar(ctx, cx, cy, maxR, grades) {
+            const getPt = (idx, ratio) => {
+                const angle = (Math.PI / 3) * idx - Math.PI / 2;
+                return {
+                    x: cx + maxR * ratio * Math.cos(angle),
+                    y: cy + maxR * ratio * Math.sin(angle)
+                };
+            };
+
+            // 同心六角形導線（40% C, 60% B, 80% A, 100% S）
+            const rings = [
+                { r: 1.0, label: 'S' },
+                { r: 0.8, label: 'A' },
+                { r: 0.6, label: 'B' },
+                { r: 0.4, label: 'C' }
+            ];
+
+            rings.forEach(ring => {
+                ctx.save();
+                ctx.beginPath();
+                RADAR_AXES.forEach((_, i) => {
+                    const p = getPt(i, ring.r);
+                    if (i === 0) ctx.moveTo(p.x, p.y);
+                    else ctx.lineTo(p.x, p.y);
+                });
+                ctx.closePath();
+                if (ring.r === 1.0) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.strokeStyle = '#263238';
+                    ctx.lineWidth = 3;
+                } else {
+                    ctx.setLineDash([6, 5]);
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 2;
+                }
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 6 條軸線
+            ctx.save();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            RADAR_AXES.forEach((_, i) => {
+                const p = getPt(i, 1);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+            });
+            ctx.restore();
+
+            // 刻度文字
+            ctx.save();
+            ctx.font = `700 14px ${FONT_FAMILY}`;
+            ctx.fillStyle = '#94a3b8';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            rings.forEach(ring => {
+                ctx.fillText(ring.label, cx + 10, cy - maxR * ring.r);
+            });
+            ctx.restore();
+
+            // 數據多邊形
+            const dataPts = RADAR_AXES.map((ax, i) => {
+                const g = grades[ax.id];
+                const ratio = g ? GRADE_RADIUS[g] : GRADE_RADIUS.NONE;
+                return { ...getPt(i, ratio), grade: g };
+            });
+
+            ctx.save();
+            const grad = ctx.createLinearGradient(cx - maxR, cy - maxR, cx + maxR, cy + maxR);
+            grad.addColorStop(0, 'rgba(126, 224, 184, 0.65)');
+            grad.addColorStop(0.55, 'rgba(144, 213, 255, 0.55)');
+            grad.addColorStop(1, 'rgba(255, 209, 102, 0.60)');
+
+            ctx.beginPath();
+            dataPts.forEach((p, i) => {
+                if (i === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.strokeStyle = '#263238';
+            ctx.lineWidth = 4;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            ctx.restore();
+
+            // 頂點標記（光學置中）
+            dataPts.forEach(p => {
+                ctx.save();
+                if (p.grade) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 17, 0, Math.PI * 2);
+                    ctx.fillStyle = GRADE_COLOR[p.grade];
+                    ctx.fill();
+                    ctx.strokeStyle = '#263238';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    ctx.font = `900 18px ${FONT_FAMILY}`;
+                    ctx.fillStyle = '#263238';
+                    drawCenteredText(ctx, p.grade, p.x, p.y);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            });
+
+            // 外圍 6 個能力標籤
+            RADAR_AXES.forEach((ax, i) => {
+                const g = grades[ax.id];
+                const angle = (Math.PI / 3) * i - Math.PI / 2;
+                const labelR = maxR + 54;
+                let lx = cx + labelR * Math.cos(angle);
+                let ly = cy + labelR * Math.sin(angle);
+                if (i === 0) ly -= 4;
+                if (i === 3) ly += 6;
+
+                ctx.save();
+                ctx.font = `900 22px ${FONT_FAMILY}`;
+                ctx.fillStyle = g ? '#263238' : '#94a3b8';
+                drawCenteredText(ctx, ax.label, lx, ly - 11);
+
+                ctx.font = `700 16px ${FONT_FAMILY}`;
+                ctx.fillStyle = g ? '#64748b' : '#94a3b8';
+                drawCenteredText(ctx, g ? `(${ax.sub})` : '未測', lx, ly + 13);
+                ctx.restore();
+            });
+        }
+
+        async function exportNativePNG() {
+            const btn = document.getElementById('btn-download-png');
+            const btnText = document.getElementById('btn-png-text');
+
+            try {
+                btn.disabled = true;
+                btnText.textContent = '正在繪製高畫質 PNG...';
+
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                const nameRaw = document.getElementById('student-name').value.trim();
+                const studentName = nameRaw || '小運動員';
+                const safeName = studentName.replace(/[\\/:*?"<>|]/g, '') || '小運動員';
+                const analysis = analyzePotential(selectedGrades);
+
+                const W = 1080;
+                const PAD_X = 44;
+                const CARD_X = PAD_X;
+                const CARD_W = W - PAD_X * 2;
+                const INNER_X = CARD_X + 42;
+                const INNER_W = CARD_W - 84;
+
+                // 臨時量測用 Context
+                const measureCanvas = document.createElement('canvas');
+                const mCtx = measureCanvas.getContext('2d');
+
+                // Hero 區塊文字折行計算
+                const HERO_X = INNER_X + 445;
+                const HERO_W = INNER_W - 445;
+                mCtx.font = `900 26px ${FONT_FAMILY}`;
+                const heroTitleLines = wrapChineseText(mCtx, analysis.heroTitle, HERO_W - 48);
+                mCtx.font = `500 18.5px ${FONT_FAMILY}`;
+                const heroDescLines = wrapChineseText(mCtx, analysis.heroDesc, HERO_W - 48);
+                mCtx.font = `700 18.5px ${FONT_FAMILY}`;
+                const heroSportsLines = wrapChineseText(mCtx, analysis.heroSports, HERO_W - 76);
+
+                const heroSportsBoxH = 38 + heroSportsLines.length * 26 + 14;
+                const heroBoxH = Math.max(365, 68 + heroTitleLines.length * 35 + 14 + heroDescLines.length * 27 + 18 + heroSportsBoxH + 22);
+
+                // 通行證 Checklist 項目準備（含方案 A 置頂）
+                const checklistRows = [];
+                if (analysis.isExplorer) {
+                    checklistRows.push({
+                        isChecked: true,
+                        isSpecial: true,
+                        text: `${EXPLORER_ARCHETYPE.emoji} ${EXPLORER_ARCHETYPE.name}：${EXPLORER_ARCHETYPE.desc}（推薦：${EXPLORER_ARCHETYPE.sports}）`
+                    });
+                }
+                PASSPORT_ARCHETYPES.forEach(a => {
+                    checklistRows.push({
+                        isChecked: !analysis.isExplorer && analysis.matchedIds.includes(a.id),
+                        isSpecial: false,
+                        text: `${a.emoji} ${a.name}（${a.dims}）：${a.desc}` + (a.id !== 'allrounder' ? `（對應：${a.sports}）` : '')
+                    });
+                });
+
+                mCtx.font = `700 18px ${FONT_FAMILY}`;
+                const checklistItems = checklistRows.map(row => {
+                    const lines = wrapChineseText(mCtx, row.text, INNER_W - 92);
+                    const h = Math.max(54, 24 + lines.length * 26);
+                    return { ...row, lines, h };
+                });
+
+                // 精準計算各區塊 Y 座標
+                const CARD_Y = 56;
+                let curY = CARD_Y + 46;
+                const HEADER_H = 112;
+                curY += HEADER_H + 34;
+
+                const CORE_TOP = curY;
+                const CORE_H = Math.max(400, heroBoxH);
+                curY += CORE_H + 34;
+
+                const BADGE_TITLE_Y = curY;
+                curY += 36;
+                const BADGE_ROW_Y = curY;
+                const BADGE_ROW_H = 118;
+                curY += BADGE_ROW_H + 34;
+
+                const CHECKLIST_TITLE_Y = curY;
+                curY += 36;
+                const CHECKLIST_START_Y = curY;
+                checklistItems.forEach(item => { curY += item.h + 12; });
+                curY += 16;
+
+                let PARTIAL_Y = null;
+                const PARTIAL_H = 52;
+                if (analysis.showPartialHint) {
+                    PARTIAL_Y = curY;
+                    curY += PARTIAL_H + 22;
+                }
+
+                const FOOTER_Y = curY;
+                curY += 44;
+
+                const CARD_H = curY - CARD_Y + 14;
+                const FINAL_H = CARD_Y + CARD_H + 54;
+
+                // 建立最終高畫質畫布
+                const canvas = document.createElement('canvas');
+                canvas.width = W;
+                canvas.height = FINAL_H;
+                const c = canvas.getContext('2d');
+
+                // 1. 薄荷綠格仔紙背景
+                c.fillStyle = '#eaf6f0';
+                c.fillRect(0, 0, W, FINAL_H);
+                c.strokeStyle = '#cde5d8';
+                c.lineWidth = 1.5;
+                for (let x = 0; x <= W; x += 30) {
+                    c.beginPath(); c.moveTo(x, 0); c.lineTo(x, FINAL_H); c.stroke();
+                }
+                for (let y = 0; y <= FINAL_H; y += 30) {
+                    c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+                }
+
+                // 2. 主手賬卡片 + 點陣底紋
+                drawCard(c, CARD_X, CARD_Y, CARD_W, CARD_H, 26, '#fffdf8', '#263238', 4, 8);
+                c.save();
+                drawRoundRectPath(c, CARD_X + 2, CARD_Y + 2, CARD_W - 4, CARD_H - 4, 24);
+                c.clip();
+                c.fillStyle = '#d5ebe0';
+                for (let x = CARD_X + 18; x < CARD_X + CARD_W; x += 24) {
+                    for (let y = CARD_Y + 18; y < CARD_Y + CARD_H; y += 24) {
+                        c.beginPath();
+                        c.arc(x, y, 1.5, 0, Math.PI * 2);
+                        c.fill();
+                    }
+                }
+                c.restore();
+
+                // 頂部粉紅和紙膠帶
+                c.save();
+                c.translate(W / 2, CARD_Y + 2);
+                c.rotate(-0.02);
+                c.fillStyle = 'rgba(255, 198, 209, 0.85)';
+                c.fillRect(-85, -16, 170, 32);
+                c.strokeStyle = 'rgba(38, 50, 56, 0.25)';
+                c.setLineDash([4, 4]);
+                c.lineWidth = 2;
+                c.beginPath(); c.moveTo(-85, -16); c.lineTo(-85, 16); c.stroke();
+                c.beginPath(); c.moveTo(85, -16); c.lineTo(85, 16); c.stroke();
+                c.restore();
+
+                // 3. 報告標頭
+                const headY = CARD_Y + 46;
+                drawCard(c, INNER_X, headY, 310, 34, 17, '#d8f3dc', '#263238', 2, 0);
+                c.font = `900 15.5px ${FONT_FAMILY}`;
+                c.fillStyle = '#263238';
+                drawCenteredText(c, '🌿 何中體育園・SPORTS PASSPORT', INNER_X + 155, headY + 17);
+
+                c.font = `900 36px ${FONT_FAMILY}`;
+                c.fillStyle = '#263238';
+                c.textAlign = 'left';
+                c.textBaseline = 'middle';
+                c.fillText('何中體育園｜六維運動潛能報告', INNER_X, headY + 72);
+
+                // 右側完成度膠囊 + 學生姓名盒
+                const compW = 195;
+                const compX = INNER_X + INNER_W - compW;
+                drawCard(c, compX, headY + 8, compW, 78, 16, '#d8f3dc', '#263238', 2.5, 4);
+                c.font = `700 14px ${FONT_FAMILY}`;
+                c.fillStyle = '#1b4332';
+                drawCenteredText(c, '挑戰進度', compX + compW / 2, headY + 29);
+                c.font = `900 19px ${FONT_FAMILY}`;
+                c.fillStyle = '#263238';
+                drawCenteredText(c, `已完成 ${analysis.count} / 6 項`, compX + compW / 2, headY + 57);
+
+                const nameW = 215;
+                const nameX = compX - nameW - 14;
+                drawCard(c, nameX, headY + 8, nameW, 78, 16, '#ffffff', '#263238', 2.5, 4);
+                c.font = `700 14px ${FONT_FAMILY}`;
+                c.fillStyle = '#64748b';
+                drawCenteredText(c, '小運動員', nameX + nameW / 2, headY + 29);
+                c.font = `900 20px ${FONT_FAMILY}`;
+                c.fillStyle = '#263238';
+                drawCenteredText(c, `${studentName} (${selectedLevel})`, nameX + nameW / 2, headY + 57);
+
+                // 虛線分隔線
+                c.save();
+                c.strokeStyle = '#263238';
+                c.lineWidth = 2.5;
+                c.setLineDash([8, 6]);
+                c.beginPath();
+                c.moveTo(INNER_X, headY + HEADER_H);
+                c.lineTo(INNER_X + INNER_W, headY + HEADER_H);
+                c.stroke();
+                c.restore();
+
+                // 4. 核心區：左側雷達圖 + 右側 Hero Box
+                const radarCx = INNER_X + 215;
+                const radarCy = CORE_TOP + CORE_H / 2 + 12;
+
+                c.font = `900 19px ${FONT_FAMILY}`;
+                c.fillStyle = '#263238';
+                drawCenteredText(c, '⬡ HEXA-STATS｜核心機能雷達', radarCx, CORE_TOP + 14);
+
+                drawCanvasRadar(c, radarCx, radarCy, 134, selectedGrades);
+
+                const heroY = CORE_TOP + (CORE_H - heroBoxH) / 2;
+                const heroBg = analysis.isExplorer ? '#f0fdf4' : '#fff8e7';
+                drawCard(c, HERO_X, heroY, HERO_W, heroBoxH, 22, heroBg, '#263238', 3, 5);
+
+                // 診斷標籤（光學置中）
+                const tagBg = analysis.isExplorer ? '#2d6a4f' : '#263238';
+                const tagTxt = analysis.isExplorer ? '🌱 特別潛能稱號' : '專屬潛能診斷結果';
+                drawCard(c, HERO_X + 24, heroY + 22, 168, 32, 16, tagBg, null, 0, 0);
+                c.font = `900 15px ${FONT_FAMILY}`;
+                c.fillStyle = '#ffffff';
+                drawCenteredText(c, tagTxt, HERO_X + 24 + 84, heroY + 38);
+
+                // Hero 標題
+                let hy = heroY + 80;
+                c.font = `900 26px ${FONT_FAMILY}`;
+                c.fillStyle = '#263238';
+                c.textAlign = 'left';
+                c.textBaseline = 'middle';
+                heroTitleLines.forEach(line => {
+                    c.fillText(line, HERO_X + 24, hy);
+                    hy += 35;
+                });
+
+                // Hero 評語
+                hy += 6;
+                c.font = `500 18.5px ${FONT_FAMILY}`;
+                c.fillStyle = '#334155';
+                heroDescLines.forEach(line => {
+                    c.fillText(line, HERO_X + 24, hy);
+                    hy += 27;
+                });
+
+                // 推薦校隊內盒
+                hy += 10;
+                drawCard(c, HERO_X + 24, hy, HERO_W - 48, heroSportsBoxH, 14, '#ffffff', '#263238', 2, 0);
+                c.font = `900 16px ${FONT_FAMILY}`;
+                c.fillStyle = '#2d6a4f';
+                c.fillText('🏅 推薦體驗及校隊方向：', HERO_X + 40, hy + 22);
+
+                c.font = `700 18.5px ${FONT_FAMILY}`;
+                c.fillStyle = '#263238';
+                let sy = hy + 50;
+                heroSportsLines.forEach(line => {
+                    c.fillText(line, HERO_X + 40, sy);
+                    sy += 26;
+                });
+
+                // 5. 六大攤位成績徽章列
+                c.font = `900 22px ${FONT_FAMILY}`;
+                c.fillStyle = '#263238';
+                c.textAlign = 'left';
+                c.textBaseline = 'middle';
+                c.fillText('🏅 六大攤位成績一覽', INNER_X, BADGE_TITLE_Y + 12);
+
+                const gap = 14;
+                const boxW = (INNER_W - gap * 5) / 6;
+                STATIONS.forEach((st, idx) => {
+                    const bx = INNER_X + idx * (boxW + gap);
+                    const g = selectedGrades[st.id];
+                    drawCard(c, bx, BADGE_ROW_Y, boxW, BADGE_ROW_H, 14, '#ffffff', '#263238', 2.5, 0);
+
+                    // 能力名稱
+                    c.font = `900 16px ${FONT_FAMILY}`;
+                    c.fillStyle = '#475569';
+                    drawCenteredText(c, st.ability, bx + boxW / 2, BADGE_ROW_Y + 24);
+
+                    // 圓形徽章（光學置中）
+                    const circX = bx + boxW / 2;
+                    const circY = BADGE_ROW_Y + 64;
+                    c.save();
+                    c.beginPath();
+                    c.arc(circX, circY, 22, 0, Math.PI * 2);
+                    c.fillStyle = g ? GRADE_COLOR[g] : '#eef2f6';
+                    c.fill();
+                    if (g) {
+                        c.strokeStyle = '#263238';
+                        c.lineWidth = 2.5;
+                    } else {
+                        c.strokeStyle = '#cbd5e1';
+                        c.lineWidth = 2;
+                        c.setLineDash([4, 3]);
+                    }
+                    c.stroke();
+                    c.restore();
+
+                    c.font = `900 22px ${FONT_FAMILY}`;
+                    c.fillStyle = g ? '#263238' : '#94a3b8';
+                    drawCenteredText(c, g ? g : '—', circX, circY);
+
+                    // 站點簡稱
+                    c.font = `700 13px ${FONT_FAMILY}`;
+                    c.fillStyle = '#64748b';
+                    const shortLabel = st.name.replace('機關槍', '').replace('爆發', '').replace('解碼', '').replace('反應燈', '燈').replace('重炮測速', '手球');
+                    drawCenteredText(c, shortLabel, bx + boxW / 2, BADGE_ROW_Y + 102);
+                });
+
+                // 6. 運動潛能通行證 Checklist
+                c.font = `900 22px ${FONT_FAMILY}`;
+                c.fillStyle = '#263238';
+                c.textAlign = 'left';
+                c.textBaseline = 'middle';
+                c.fillText('📋 運動潛能類型通行證', INNER_X, CHECKLIST_TITLE_Y + 12);
+
+                let cyList = CHECKLIST_START_Y;
+                checklistItems.forEach(item => {
+                    const bg = item.isSpecial ? '#d8f3dc' : (item.isChecked ? '#fff3b0' : 'rgba(255,255,255,0.85)');
+                    const stroke = item.isChecked ? '#263238' : '#cbd5e1';
+                    const lw = item.isChecked ? 2.5 : 1.5;
+                    const sh = item.isChecked ? 3 : 0;
+
+                    drawCard(c, INNER_X, cyList, INNER_W, item.h, 14, bg, stroke, lw, sh);
+
+                    // 勾選符號（光學置中）
+                    c.font = `900 20px monospace`;
+                    c.fillStyle = item.isChecked ? '#1b4332' : '#94a3b8';
+                    drawCenteredText(c, item.isChecked ? '[✓]' : '[ ]', INNER_X + 34, cyList + item.h / 2);
+
+                    // 內文
+                    c.font = `700 18px ${FONT_FAMILY}`;
+                    c.fillStyle = item.isChecked ? '#263238' : '#475569';
+                    c.textAlign = 'left';
+                    c.textBaseline = 'middle';
+                    const totalTextH = item.lines.length * 26;
+                    let ty = cyList + (item.h - totalTextH) / 2 + 13;
+                    item.lines.forEach(line => {
+                        c.fillText(line, INNER_X + 68, ty);
+                        ty += 26;
+                    });
+
+                    cyList += item.h + 12;
+                });
+
+                // 7. 部分完成提示（若有）
+                if (analysis.showPartialHint && PARTIAL_Y !== null) {
+                    c.save();
+                    drawRoundRectPath(c, INNER_X, PARTIAL_Y, INNER_W, PARTIAL_H, 12);
+                    c.fillStyle = '#f0f9ff';
+                    c.fill();
+                    c.strokeStyle = '#0284c7';
+                    c.lineWidth = 2;
+                    c.setLineDash([6, 4]);
+                    c.stroke();
+                    c.restore();
+
+                    c.font = `700 17px ${FONT_FAMILY}`;
+                    c.fillStyle = '#0369a1';
+                    drawCenteredText(c, `💡 尚餘 ${analysis.remaining} 個攤位未體驗！完成全部 6 項測試即可有機會解鎖「🌟 隱藏版 — 六邊形全能型」！`, INNER_X + INNER_W / 2, PARTIAL_Y + PARTIAL_H / 2);
+                }
+
+                // 8. 頁尾
+                c.save();
+                c.strokeStyle = '#cbd5e1';
+                c.lineWidth = 2;
+                c.setLineDash([6, 5]);
+                c.beginPath();
+                c.moveTo(INNER_X, FOOTER_Y);
+                c.lineTo(INNER_X + INNER_W, FOOTER_Y);
+                c.stroke();
+                c.restore();
+
+                c.font = `700 15px ${FONT_FAMILY}`;
+                c.fillStyle = '#64748b';
+                c.textAlign = 'left';
+                c.textBaseline = 'middle';
+                c.fillText('何中體育園 · 資訊日科學化選材體驗', INNER_X, FOOTER_Y + 26);
+
+                c.textAlign = 'right';
+                c.fillText('本報告僅供興趣發掘與運動潛能參考，鼓勵多方嘗試！', INNER_X + INNER_W, FOOTER_Y + 26);
+
+                // 輸出 PNG 並開啟預覽
+                lastGeneratedDataUrl = canvas.toDataURL('image/png');
+                lastGeneratedFilename = `何中體育園_運動潛能報告_${safeName}.png`;
+
+                triggerDirectDownload();
+                openPngModal(lastGeneratedDataUrl);
+                showToast('📸 高畫質 PNG 報告已生成！');
+            } catch (err) {
+                console.error(err);
+                showToast('⚠️ 生成圖片時發生錯誤，請重試');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = '下載 PNG 報告圖片';
+            }
+        }
+
+        function triggerDirectDownload() {
+            if (!lastGeneratedDataUrl) return;
+            const link = document.createElement('a');
+            link.download = lastGeneratedFilename;
+            link.href = lastGeneratedDataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function openPngModal(dataUrl) {
+            const modal = document.getElementById('png-modal');
+            document.getElementById('png-preview-img').src = dataUrl;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePngModal() {
+            const modal = document.getElementById('png-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ================= Toast 訊息顯示 =================
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2800);
+        }
+
+        // 啟動初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            initStationsUI();
+            updateStepIndicator();
+        });
+    </script>
+</body>
+</html>
